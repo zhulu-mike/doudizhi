@@ -1,0 +1,21 @@
+.git
+.gitignore
+.idea
+.vscode
+
+# 客户端与文档不参与服务端镜像构建
+client
+docs
+start-server.bat
+
+# 本地开发编排文件
+docker-compose*.yml
+
+# 构建产物 / 缓存
+server/build
+**/Library
+**/Logs
+**/obj
+**/*.so
+**/*.pdb
+**/*.log
