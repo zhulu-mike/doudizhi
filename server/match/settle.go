@@ -168,6 +168,7 @@ func (st *State) toWaitReady(logger runtime.Logger, dispatcher runtime.MatchDisp
 	st.PassCount = 0
 	st.BombCount = 0
 	st.Redeals = 0
+	st.PlayedCards = nil
 
 	for i, seat := range st.Seats {
 		if seat == nil {

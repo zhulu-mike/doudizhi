@@ -42,6 +42,7 @@ func (st *State) applyPlayCards(ctx context.Context, logger runtime.Logger, nk r
 	}
 	seat.Cards = remaining
 	seat.PlayedHands++
+	st.PlayedCards = append(st.PlayedCards, cards...)
 
 	st.LastPlay = &LastPlay{Seat: seat.Index, Cards: cards, Pattern: pattern}
 	st.PassCount = 0
@@ -107,12 +108,7 @@ func (st *State) autoAct(ctx context.Context, logger runtime.Logger, nk runtime.
 	}
 
 	if seat.IsBot {
-		var last *game.Pattern
-		if st.LastPlay != nil {
-			p := st.LastPlay.Pattern
-			last = &p
-		}
-		cards := botChoosePlay(seat.Cards, last)
+		cards := botChoosePlay(st.botContext(seat))
 		if len(cards) == 0 {
 			if st.LastPlay == nil {
 				logger.Warn("bot leading with empty hand room_code=%s seat=%d", st.RoomCode, seat.Index)

@@ -109,6 +109,7 @@ type State struct {
 
 	BombCount   int
 	Redeals     int
+	PlayedCards []game.Card
 	BiddingSeat int
 	BidsMade    int
 	GameNo      int

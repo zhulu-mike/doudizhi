@@ -32,6 +32,7 @@ func (st *State) startDeal(ctx context.Context, logger runtime.Logger, nk runtim
 	st.LastPlay = nil
 	st.PassCount = 0
 	st.BombCount = 0
+	st.PlayedCards = nil
 	st.BidsMade = 0
 	if fromLobby {
 		st.Redeals = 0
