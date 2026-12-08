@@ -8,8 +8,10 @@ import (
 	"time"
 
 	"github.com/heroiclabs/nakama-common/runtime"
+	"google.golang.org/protobuf/proto"
 
 	"doudizhu-server/game"
+	"doudizhu-server/protocolpb"
 	"doudizhu-server/storage"
 )
 
@@ -102,9 +104,9 @@ func (m *Match) MatchJoin(ctx context.Context, logger runtime.Logger, db *sql.DB
 
 	for _, seat := range st.Seats {
 		if seat != nil && seat.Connected {
-			sendRoomState(dispatcher, st, seat)
+			sendRoomState(logger, dispatcher, st, seat)
 			if st.Phase != PhaseWaitReady {
-				sendSnapshot(dispatcher, st, seat)
+				sendSnapshot(logger, dispatcher, st, seat)
 			}
 		}
 	}
@@ -144,7 +146,7 @@ func (m *Match) MatchLeave(ctx context.Context, logger runtime.Logger, db *sql.D
 	}
 	for _, seat := range st.Seats {
 		if seat != nil && seat.Connected {
-			sendRoomState(dispatcher, st, seat)
+			sendRoomState(logger, dispatcher, st, seat)
 		}
 	}
 	updateLabel(dispatcher, st)
@@ -232,7 +234,7 @@ func (st *State) handleMessages(ctx context.Context, logger runtime.Logger, db *
 		presence := runtime.Presence(msg)
 		seatIdx := st.seatIndexByPresence(presence)
 		if seatIdx < 0 {
-			sendError(dispatcher, presence, ErrNotInRoom, "player is not seated in this match")
+			sendError(logger, dispatcher, presence, ErrNotInRoom, "player is not seated in this match")
 			continue
 		}
 		seat := st.Seats[seatIdx]
@@ -251,7 +253,7 @@ func (st *State) handleMessages(ctx context.Context, logger runtime.Logger, db *
 		case OpChat:
 			st.handleChat(logger, dispatcher, seat, msg.GetData())
 		default:
-			sendError(dispatcher, presence, ErrInvalidPhase, "unknown opcode")
+			sendError(logger, dispatcher, presence, ErrInvalidPhase, "unknown opcode")
 		}
 		if st.Terminated {
 			return
@@ -261,31 +263,30 @@ func (st *State) handleMessages(ctx context.Context, logger runtime.Logger, db *
 
 func (st *State) handleReady(logger runtime.Logger, nk runtime.NakamaModule, dispatcher runtime.MatchDispatcher, seat *Seat, data []byte) {
 	if st.Phase != PhaseWaitReady && st.Phase != PhaseSettle {
-		sendError(dispatcher, seat.Presence, ErrInvalidPhase, "ready is not allowed in phase "+string(st.Phase))
+		sendError(logger, dispatcher, seat.Presence, ErrInvalidPhase, "ready is not allowed in phase "+string(st.Phase))
 		return
 	}
-	var req struct {
-		Ready *bool `json:"ready"`
-	}
+	var req protocolpb.ReadyRequest
 	if len(data) > 0 {
-		if err := json.Unmarshal(data, &req); err != nil {
-			sendError(dispatcher, seat.Presence, ErrInvalidPhase, "invalid ready payload")
+		if err := proto.Unmarshal(data, &req); err != nil {
+			sendError(logger, dispatcher, seat.Presence, ErrInvalidPhase, "invalid ready payload")
 			return
 		}
 	}
+	logProto(logger, "recv", OpReady, &req)
 	ready := true
-	if req.Ready != nil {
-		ready = *req.Ready
+	if len(data) > 0 {
+		ready = req.Ready
 	}
 	if ready && seat.Ready {
-		sendError(dispatcher, seat.Presence, ErrAlreadyReady, "player is already ready")
+		sendError(logger, dispatcher, seat.Presence, ErrAlreadyReady, "player is already ready")
 		return
 	}
 	seat.Ready = ready
 	logger.Info("ready room_code=%s seat=%d ready=%v", st.RoomCode, seat.Index, ready)
 	for _, s := range st.Seats {
 		if s != nil && s.Connected {
-			sendRoomState(dispatcher, st, s)
+			sendRoomState(logger, dispatcher, st, s)
 		}
 	}
 	if st.occupiedSeats() == seatCount && st.allReady() {
@@ -295,42 +296,39 @@ func (st *State) handleReady(logger runtime.Logger, nk runtime.NakamaModule, dis
 
 func (st *State) handleBid(ctx context.Context, logger runtime.Logger, nk runtime.NakamaModule, dispatcher runtime.MatchDispatcher, seat *Seat, data []byte) {
 	if st.Phase != PhaseBidding {
-		sendError(dispatcher, seat.Presence, ErrInvalidPhase, "bid is not allowed in phase "+string(st.Phase))
+		sendError(logger, dispatcher, seat.Presence, ErrInvalidPhase, "bid is not allowed in phase "+string(st.Phase))
 		return
 	}
 	if seat.Index != st.BiddingSeat {
-		sendError(dispatcher, seat.Presence, ErrNotYourTurn, "it is not this seat's bid turn")
+		sendError(logger, dispatcher, seat.Presence, ErrNotYourTurn, "it is not this seat's bid turn")
 		return
 	}
-	var req struct {
-		Call bool `json:"call"`
-	}
+	var req protocolpb.BidRequest
 	if len(data) > 0 {
-		if err := json.Unmarshal(data, &req); err != nil {
-			sendError(dispatcher, seat.Presence, ErrInvalidPhase, "invalid bid payload")
+		if err := proto.Unmarshal(data, &req); err != nil {
+			sendError(logger, dispatcher, seat.Presence, ErrInvalidPhase, "invalid bid payload")
 			return
 		}
 	}
+	logProto(logger, "recv", OpBid, &req)
 	st.resolveBid(ctx, logger, nk, dispatcher, req.Call)
 }
 
 func (st *State) handlePlay(ctx context.Context, logger runtime.Logger, nk runtime.NakamaModule, dispatcher runtime.MatchDispatcher, seat *Seat, data []byte) {
 	if st.Phase != PhasePlaying {
-		sendError(dispatcher, seat.Presence, ErrInvalidPhase, "play is not allowed in phase "+string(st.Phase))
+		sendError(logger, dispatcher, seat.Presence, ErrInvalidPhase, "play is not allowed in phase "+string(st.Phase))
 		return
 	}
 	if seat.Index != st.CurrentSeat {
-		sendError(dispatcher, seat.Presence, ErrNotYourTurn, "it is not this seat's turn")
+		sendError(logger, dispatcher, seat.Presence, ErrNotYourTurn, "it is not this seat's turn")
 		return
 	}
-	var req struct {
-		Cards []string `json:"cards"`
-		Pass  bool     `json:"pass"`
-	}
-	if err := json.Unmarshal(data, &req); err != nil {
-		sendError(dispatcher, seat.Presence, ErrInvalidCards, "invalid play payload")
+	var req protocolpb.PlayRequest
+	if err := proto.Unmarshal(data, &req); err != nil {
+		sendError(logger, dispatcher, seat.Presence, ErrInvalidCards, "invalid play payload")
 		return
 	}
+	logProto(logger, "recv", OpPlay, &req)
 	if req.Pass {
 		st.applyPass(logger, dispatcher, seat)
 		return
@@ -339,30 +337,29 @@ func (st *State) handlePlay(ctx context.Context, logger runtime.Logger, nk runti
 }
 
 func (st *State) handleChat(logger runtime.Logger, dispatcher runtime.MatchDispatcher, seat *Seat, data []byte) {
-	var req struct {
-		TextID int `json:"text_id"`
-	}
-	if err := json.Unmarshal(data, &req); err != nil {
-		sendError(dispatcher, seat.Presence, ErrInvalidPhase, "invalid chat payload")
+	var req protocolpb.ChatRequest
+	if err := proto.Unmarshal(data, &req); err != nil {
+		sendError(logger, dispatcher, seat.Presence, ErrInvalidPhase, "invalid chat payload")
 		return
 	}
-	broadcast(dispatcher, st, OpChat, map[string]interface{}{
-		"seat":     seat.Index,
-		"text_id":  req.TextID,
-		"username": seat.Username,
+	logProto(logger, "recv", OpChat, &req)
+	broadcast(logger, dispatcher, st, OpChat, &protocolpb.Chat{
+		Seat:     int32(seat.Index),
+		TextId:   req.TextId,
+		Username: seat.Username,
 	})
 }
 
-func sendRoomState(dispatcher runtime.MatchDispatcher, st *State, seat *Seat) {
-	send(dispatcher, seat.Presence, OpRoomState, map[string]interface{}{
-		"room_code": st.RoomCode,
-		"phase":     string(st.Phase),
-		"my_seat":   seat.Index,
-		"seats":     st.seatInfos(),
+func sendRoomState(logger runtime.Logger, dispatcher runtime.MatchDispatcher, st *State, seat *Seat) {
+	send(logger, dispatcher, seat.Presence, OpRoomState, &protocolpb.RoomState{
+		RoomCode: st.RoomCode,
+		Phase:    string(st.Phase),
+		MySeat:   int32(seat.Index),
+		Seats:    st.seatInfos(),
 	})
 }
 
-func sendSnapshot(dispatcher runtime.MatchDispatcher, st *State, seat *Seat) {
+func sendSnapshot(logger runtime.Logger, dispatcher runtime.MatchDispatcher, st *State, seat *Seat) {
 	lastPlay := lastPlayInfo(st)
 	bottom := []string{}
 	if st.LandlordSeat >= 0 {
@@ -379,26 +376,26 @@ func sendSnapshot(dispatcher runtime.MatchDispatcher, st *State, seat *Seat) {
 	case PhasePlaying:
 		turnSeat = st.CurrentSeat
 	}
-	send(dispatcher, seat.Presence, OpSnapshot, map[string]interface{}{
-		"phase":         string(st.Phase),
-		"my_seat":       seat.Index,
-		"hand":          game.CardsToStrings(seat.Cards),
-		"seats":         st.seatInfos(),
-		"landlord_seat": st.LandlordSeat,
-		"bottom_cards":  bottom,
-		"last_play":     lastPlay,
-		"turn_seat":     turnSeat,
-		"deadline_ms":   deadline,
+	send(logger, dispatcher, seat.Presence, OpSnapshot, &protocolpb.Snapshot{
+		Phase:        string(st.Phase),
+		MySeat:       int32(seat.Index),
+		Hand:         game.CardsToStrings(seat.Cards),
+		Seats:        st.seatInfos(),
+		LandlordSeat: int32(st.LandlordSeat),
+		BottomCards:  bottom,
+		LastPlay:     lastPlay,
+		TurnSeat:     int32(turnSeat),
+		DeadlineMs:   deadline,
 	})
 }
 
-func lastPlayInfo(st *State) interface{} {
+func lastPlayInfo(st *State) *protocolpb.LastPlay {
 	if st.LastPlay == nil {
 		return nil
 	}
-	return map[string]interface{}{
-		"seat":  st.LastPlay.Seat,
-		"cards": game.CardsToStrings(st.LastPlay.Cards),
+	return &protocolpb.LastPlay{
+		Seat:  int32(st.LastPlay.Seat),
+		Cards: game.CardsToStrings(st.LastPlay.Cards),
 	}
 }
 

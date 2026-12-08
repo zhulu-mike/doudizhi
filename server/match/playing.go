@@ -6,13 +6,14 @@ import (
 	"github.com/heroiclabs/nakama-common/runtime"
 
 	"doudizhu-server/game"
+	"doudizhu-server/protocolpb"
 )
 
 // applyPlayCards validates and applies a card play from seat.
 func (st *State) applyPlayCards(ctx context.Context, logger runtime.Logger, nk runtime.NakamaModule, dispatcher runtime.MatchDispatcher, seat *Seat, cardStrings []string) {
 	cards, err := game.ParseCards(cardStrings)
 	if err != nil {
-		sendError(dispatcher, seat.Presence, ErrInvalidCards, "unknown card encoding")
+		sendError(logger, dispatcher, seat.Presence, ErrInvalidCards, "unknown card encoding")
 		return
 	}
 
@@ -25,18 +26,18 @@ func (st *State) applyPlayCards(ctx context.Context, logger runtime.Logger, nk r
 	if err != nil {
 		switch err {
 		case game.ErrNotInHand:
-			sendError(dispatcher, seat.Presence, ErrNotInHand, "cards are not in hand")
+			sendError(logger, dispatcher, seat.Presence, ErrNotInHand, "cards are not in hand")
 		case game.ErrCannotBeat:
-			sendError(dispatcher, seat.Presence, ErrCannotBeat, "cards cannot beat the last play")
+			sendError(logger, dispatcher, seat.Presence, ErrCannotBeat, "cards cannot beat the last play")
 		default:
-			sendError(dispatcher, seat.Presence, ErrInvalidCards, "illegal card combination")
+			sendError(logger, dispatcher, seat.Presence, ErrInvalidCards, "illegal card combination")
 		}
 		return
 	}
 
 	remaining, err := game.RemoveCards(seat.Cards, cards)
 	if err != nil {
-		sendError(dispatcher, seat.Presence, ErrNotInHand, "cards are not in hand")
+		sendError(logger, dispatcher, seat.Presence, ErrNotInHand, "cards are not in hand")
 		return
 	}
 	seat.Cards = remaining
@@ -48,10 +49,10 @@ func (st *State) applyPlayCards(ctx context.Context, logger runtime.Logger, nk r
 		st.BombCount++
 	}
 
-	broadcast(dispatcher, st, OpPlayResult, map[string]interface{}{
-		"seat":    seat.Index,
-		"cards":   game.CardsToStrings(cards),
-		"pattern": string(pattern.Type),
+	broadcast(logger, dispatcher, st, OpPlayResult, &protocolpb.PlayResult{
+		Seat:    int32(seat.Index),
+		Cards:   game.CardsToStrings(cards),
+		Pattern: string(pattern.Type),
 	})
 	logger.Info("play room_code=%s seat=%d user_id=%s cards=%v pattern=%s remaining=%d bombs=%d",
 		st.RoomCode, seat.Index, seat.UserID, game.CardsToStrings(cards), pattern.Type, len(seat.Cards), st.BombCount)
@@ -63,19 +64,19 @@ func (st *State) applyPlayCards(ctx context.Context, logger runtime.Logger, nk r
 
 	st.CurrentSeat = st.nextSeat(seat.Index)
 	st.Deadline = st.playDeadline()
-	broadcast(dispatcher, st, OpTurn, st.turnPayload())
+	broadcast(logger, dispatcher, st, OpTurn, st.turnPayload())
 	updateLabel(dispatcher, st)
 }
 
 // applyPass records a pass and advances the turn (or starts a new round).
 func (st *State) applyPass(logger runtime.Logger, dispatcher runtime.MatchDispatcher, seat *Seat) {
 	if st.LastPlay == nil {
-		sendError(dispatcher, seat.Presence, ErrInvalidCards, "cannot pass when leading the round")
+		sendError(logger, dispatcher, seat.Presence, ErrInvalidCards, "cannot pass when leading the round")
 		return
 	}
-	broadcast(dispatcher, st, OpPlayResult, map[string]interface{}{
-		"seat": seat.Index,
-		"pass": true,
+	broadcast(logger, dispatcher, st, OpPlayResult, &protocolpb.PlayResult{
+		Seat: int32(seat.Index),
+		Pass: true,
 	})
 	logger.Info("pass room_code=%s seat=%d user_id=%s", st.RoomCode, seat.Index, seat.UserID)
 
@@ -87,13 +88,13 @@ func (st *State) applyPass(logger runtime.Logger, dispatcher runtime.MatchDispat
 		st.LastPlay = nil
 		st.PassCount = 0
 		st.Deadline = st.playDeadline()
-		broadcast(dispatcher, st, OpTurn, st.turnPayload())
+		broadcast(logger, dispatcher, st, OpTurn, st.turnPayload())
 		updateLabel(dispatcher, st)
 		return
 	}
 
 	st.Deadline = st.playDeadline()
-	broadcast(dispatcher, st, OpTurn, st.turnPayload())
+	broadcast(logger, dispatcher, st, OpTurn, st.turnPayload())
 	updateLabel(dispatcher, st)
 }
 
@@ -139,11 +140,11 @@ func (st *State) autoAct(ctx context.Context, logger runtime.Logger, nk runtime.
 	st.applyPass(logger, dispatcher, seat)
 }
 
-func (st *State) turnPayload() map[string]interface{} {
-	return map[string]interface{}{
-		"seat":        st.CurrentSeat,
-		"deadline_ms": st.deadlineMs(),
-		"new_round":   st.LastPlay == nil,
-		"last_play":   lastPlayInfo(st),
+func (st *State) turnPayload() *protocolpb.Turn {
+	return &protocolpb.Turn{
+		Seat:       int32(st.CurrentSeat),
+		DeadlineMs: st.deadlineMs(),
+		NewRound:   st.LastPlay == nil,
+		LastPlay:   lastPlayInfo(st),
 	}
 }

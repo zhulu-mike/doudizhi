@@ -8,8 +8,10 @@ import (
 	"time"
 
 	"github.com/heroiclabs/nakama-common/runtime"
+	"google.golang.org/protobuf/proto"
 
 	"doudizhu-server/game"
+	"doudizhu-server/protocolpb"
 )
 
 // ModuleName is the authoritative match handler identifier.
@@ -114,17 +116,6 @@ type State struct {
 
 	AllDisconnectedSince time.Time
 	Terminated           bool
-}
-
-// SeatInfo is the wire representation of a seat.
-type SeatInfo struct {
-	Seat       int    `json:"seat"`
-	UserID     string `json:"user_id"`
-	Username   string `json:"username"`
-	Ready      bool   `json:"ready"`
-	Connected  bool   `json:"connected"`
-	CardsCount int    `json:"cards_count"`
-	IsLandlord bool   `json:"is_landlord"`
 }
 
 // NewState builds a fresh match state from match parameters.
@@ -249,20 +240,20 @@ func (st *State) deadlineMs() int64 {
 	return remain
 }
 
-func (st *State) seatInfo(seat *Seat) SeatInfo {
-	return SeatInfo{
-		Seat:       seat.Index,
-		UserID:     seat.UserID,
+func (st *State) seatInfo(seat *Seat) *protocolpb.SeatInfo {
+	return &protocolpb.SeatInfo{
+		Seat:       int32(seat.Index),
+		UserId:     seat.UserID,
 		Username:   seat.Username,
 		Ready:      seat.Ready,
 		Connected:  seat.Connected,
-		CardsCount: len(seat.Cards),
+		CardsCount: int32(len(seat.Cards)),
 		IsLandlord: seat.IsLandlord,
 	}
 }
 
-func (st *State) seatInfos() []SeatInfo {
-	out := make([]SeatInfo, 0, seatCount)
+func (st *State) seatInfos() []*protocolpb.SeatInfo {
+	out := make([]*protocolpb.SeatInfo, 0, seatCount)
 	for _, seat := range st.Seats {
 		if seat != nil {
 			out = append(out, st.seatInfo(seat))
@@ -271,27 +262,32 @@ func (st *State) seatInfos() []SeatInfo {
 	return out
 }
 
-func send(dispatcher runtime.MatchDispatcher, presence runtime.Presence, opcode int64, payload interface{}) {
-	if presence == nil {
+func send(logger runtime.Logger, dispatcher runtime.MatchDispatcher, presence runtime.Presence, opcode int64, payload proto.Message) {
+	if presence == nil || payload == nil {
 		return
 	}
-	data, err := json.Marshal(payload)
+	data, err := proto.Marshal(payload)
 	if err != nil {
 		return
 	}
+	logProto(logger, "send", opcode, payload)
 	_ = dispatcher.BroadcastMessage(opcode, data, []runtime.Presence{presence}, presence, true)
 }
 
-func broadcast(dispatcher runtime.MatchDispatcher, st *State, opcode int64, payload interface{}) {
-	data, err := json.Marshal(payload)
+func broadcast(logger runtime.Logger, dispatcher runtime.MatchDispatcher, st *State, opcode int64, payload proto.Message) {
+	if payload == nil {
+		return
+	}
+	data, err := proto.Marshal(payload)
 	if err != nil {
 		return
 	}
+	logProto(logger, "send", opcode, payload)
 	_ = dispatcher.BroadcastMessage(opcode, data, st.presences(), nil, true)
 }
 
-func sendError(dispatcher runtime.MatchDispatcher, presence runtime.Presence, code, msg string) {
-	send(dispatcher, presence, OpError, map[string]string{"code": code, "msg": msg})
+func sendError(logger runtime.Logger, dispatcher runtime.MatchDispatcher, presence runtime.Presence, code, msg string) {
+	send(logger, dispatcher, presence, OpError, &protocolpb.ErrorMessage{Code: code, Msg: msg})
 }
 
 func paramInt64(params map[string]interface{}, key string, def int64) int64 {

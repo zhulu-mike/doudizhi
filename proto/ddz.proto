@@ -1,0 +1,122 @@
+syntax = "proto3";
+
+package doudizhu.v1;
+
+option csharp_namespace = "Doudizhu.Protocol.Pb";
+option go_package = "doudizhu-server/protocolpb";
+
+// ---------------- 座位与房间状态 ----------------
+
+message SeatInfo {
+  int32 seat = 1;
+  string user_id = 2;
+  string username = 3;
+  bool ready = 4;
+  bool connected = 5;
+  int32 cards_count = 6;
+  bool is_landlord = 7;
+}
+
+message RoomState {
+  string room_code = 1;
+  string phase = 2;
+  int32 my_seat = 3;
+  repeated SeatInfo seats = 4;
+}
+
+// ---------------- 发牌与叫地主 ----------------
+
+message Deal {
+  repeated string hand = 1;
+  string phase = 2;
+}
+
+message BidRequest {
+  bool call = 1;
+}
+
+message BidTurn {
+  int32 seat = 1;
+  int64 deadline_ms = 2;
+}
+
+message Landlord {
+  int32 seat = 1;
+  repeated string bottom_cards = 2;
+}
+
+// ---------------- 出牌 ----------------
+
+message ReadyRequest {
+  bool ready = 1;
+}
+
+message PlayRequest {
+  repeated string cards = 1;
+  bool pass = 2;
+}
+
+message LastPlay {
+  int32 seat = 1;
+  repeated string cards = 2;
+}
+
+message PlayResult {
+  int32 seat = 1;
+  repeated string cards = 2;
+  string pattern = 3;
+  bool pass = 4;
+}
+
+message Turn {
+  int32 seat = 1;
+  int64 deadline_ms = 2;
+  bool new_round = 3;
+  LastPlay last_play = 4;
+}
+
+// ---------------- 结算 ----------------
+
+message SettleResult {
+  int32 seat = 1;
+  int64 delta = 2;
+  int64 gold = 3;
+}
+
+message Settle {
+  int32 landlord_seat = 1;
+  bool landlord_win = 2;
+  int32 multiplier = 3;
+  int32 base_score = 4;
+  bool spring = 5;
+  repeated SettleResult results = 6;
+}
+
+// ---------------- 断线快照 / 错误 / 聊天 ----------------
+
+message Snapshot {
+  string phase = 1;
+  int32 my_seat = 2;
+  repeated string hand = 3;
+  repeated SeatInfo seats = 4;
+  int32 landlord_seat = 5;
+  repeated string bottom_cards = 6;
+  LastPlay last_play = 7;
+  int32 turn_seat = 8;
+  int64 deadline_ms = 9;
+}
+
+message ErrorMessage {
+  string code = 1;
+  string msg = 2;
+}
+
+message ChatRequest {
+  int32 text_id = 1;
+}
+
+message Chat {
+  int32 seat = 1;
+  int32 text_id = 2;
+  string username = 3;
+}

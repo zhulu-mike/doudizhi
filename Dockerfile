@@ -8,11 +8,7 @@ FROM heroiclabs/nakama-pluginbuilder:3.22.0 AS builder
 
 WORKDIR /builder
 
-# 先拷依赖清单，利用 Docker 层缓存加速重复构建。
-COPY server/go.mod server/go.sum ./
-RUN go mod download
-
-# 拷贝业务代码（server/build 已被 .dockerignore 排除）。
+# 依赖已 vendor 到 server/vendor（go mod vendor），构建过程无需访问 Go 模块代理。
 COPY server/ ./
 
 RUN go build --trimpath --buildmode=plugin -o /out/doudizhu.so .

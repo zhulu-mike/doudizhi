@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"database/sql"
+	"os"
+	"strings"
 
 	"github.com/heroiclabs/nakama-common/runtime"
 
@@ -14,6 +16,7 @@ import (
 // InitModule registers the authoritative match handler, lobby RPCs, the
 // matchmaker hook and the gold leaderboard.
 func InitModule(ctx context.Context, logger runtime.Logger, db *sql.DB, nk runtime.NakamaModule, initializer runtime.Initializer) error {
+	match.SetProtoLogEnabled(strings.EqualFold(strings.TrimSpace(os.Getenv("DDZ_LOG_LEVEL")), "debug"))
 	if err := initializer.RegisterMatch(match.ModuleName, func(ctx context.Context, logger runtime.Logger, db *sql.DB, nk runtime.NakamaModule) (runtime.Match, error) {
 		return match.New(), nil
 	}); err != nil {

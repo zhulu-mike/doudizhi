@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Text;
 using System.Threading.Tasks;
 using Doudizhu.Protocol;
+using Google.Protobuf;
 using Nakama;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
+using Pb = Doudizhu.Protocol.Pb;
 
 namespace Doudizhu.Net
 {
@@ -34,6 +35,9 @@ namespace Doudizhu.Net
         public string MatchId { get; private set; }
         public bool IsConnected { get; private set; }
         public bool IsLoggedIn { get { return _session != null; } }
+
+        /// <summary>协议调试日志级别；Debug 时会打印 Match Data 的 JSON。</summary>
+        public NetLogLevel LogLevel { get; set; } = NetLogLevel.Info;
 
         /// <summary>(opcode, json)</summary>
         public event Action<long, string> MatchStateReceived;
@@ -125,10 +129,12 @@ namespace Doudizhu.Net
             {
                 if (generation != _socketGeneration) return;
 
-                string json = state.State == null || state.State.Length == 0
-                    ? "{}"
-                    : Encoding.UTF8.GetString(state.State);
                 long opCode = state.OpCode;
+                string json = ProtoCodec.DecodeToJson(opCode, state.State);
+                if (LogLevel == NetLogLevel.Debug)
+                {
+                    Debug.Log("[Doudizhu][proto] recv opcode=" + opCode + "(" + OpCodes.Name(opCode) + ") json=" + json);
+                }
 
                 Enqueue(() =>
                 {
@@ -264,38 +270,42 @@ namespace Doudizhu.Net
             await _socket.AddMatchmakerAsync("*", 3, 3);
         }
 
-        public Task SendMatchStateAsync(long opCode, object payload)
+        private Task SendMatchStateAsync(long opCode, IMessage payload)
         {
             if (_socket == null || !IsConnected) throw new InvalidOperationException("尚未连接服务器");
             if (string.IsNullOrEmpty(MatchId)) throw new InvalidOperationException("尚未进入对局");
 
-            string json = payload == null ? "{}" : JsonConvert.SerializeObject(payload);
-            return _socket.SendMatchStateAsync(MatchId, opCode, json);
+            byte[] data = payload == null ? Array.Empty<byte>() : payload.ToByteArray();
+            if (LogLevel == NetLogLevel.Debug)
+            {
+                Debug.Log("[Doudizhu][proto] send opcode=" + opCode + "(" + OpCodes.Name(opCode) + ") json=" + ProtoCodec.Describe(payload));
+            }
+            return _socket.SendMatchStateAsync(MatchId, opCode, data);
         }
 
         public Task SendReadyAsync(bool ready)
         {
-            return SendMatchStateAsync(OpCodes.Ready, new ReadyRequest { Ready = ready });
+            return SendMatchStateAsync(OpCodes.Ready, new Pb.ReadyRequest { Ready = ready });
         }
 
         public Task SendBidAsync(bool call)
         {
-            return SendMatchStateAsync(OpCodes.Bid, new BidRequest { Call = call });
+            return SendMatchStateAsync(OpCodes.Bid, new Pb.BidRequest { Call = call });
         }
 
         public Task SendPlayAsync(IEnumerable<Card> cards)
         {
-            var encoded = new List<string>();
+            var message = new Pb.PlayRequest();
             if (cards != null)
             {
-                foreach (var card in cards) encoded.Add(card.ToString());
+                foreach (var card in cards) message.Cards.Add(card.ToString());
             }
-            return SendMatchStateAsync(OpCodes.Play, PlayRequest.OfCards(encoded));
+            return SendMatchStateAsync(OpCodes.Play, message);
         }
 
         public Task SendPassAsync()
         {
-            return SendMatchStateAsync(OpCodes.Play, PlayRequest.OfPass());
+            return SendMatchStateAsync(OpCodes.Play, new Pb.PlayRequest { Pass = true });
         }
 
         public Task<ProfileResponse> GetProfileAsync()

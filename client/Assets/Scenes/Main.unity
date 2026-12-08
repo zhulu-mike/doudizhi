@@ -154,7 +154,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33cf17535cdb930448e2044b820e2535, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  serverUrl: http://127.0.0.1
+  serverUrl: http://47.101.77.134
   serverPort: 7350
   serverKey: defaultkey
 --- !u!4 &1088571649

@@ -8,6 +8,7 @@ import (
 	"github.com/heroiclabs/nakama-common/runtime"
 
 	"doudizhu-server/game"
+	"doudizhu-server/protocolpb"
 )
 
 // startDeal shuffles a fresh deck, deals 17 cards to each seat, and enters the
@@ -61,18 +62,18 @@ func (st *State) startDeal(ctx context.Context, logger runtime.Logger, nk runtim
 	st.Deadline = st.bidDeadline()
 
 	for _, seat := range st.Seats {
-		send(dispatcher, seat.Presence, OpDeal, map[string]interface{}{
-			"hand":  game.CardsToStrings(seat.Cards),
-			"phase": string(PhaseBidding),
+		send(logger, dispatcher, seat.Presence, OpDeal, &protocolpb.Deal{
+			Hand:  game.CardsToStrings(seat.Cards),
+			Phase: string(PhaseBidding),
 		})
 	}
-	broadcast(dispatcher, st, OpBidTurn, map[string]interface{}{
-		"seat":        st.BiddingSeat,
-		"deadline_ms": st.deadlineMs(),
+	broadcast(logger, dispatcher, st, OpBidTurn, &protocolpb.BidTurn{
+		Seat:       int32(st.BiddingSeat),
+		DeadlineMs: st.deadlineMs(),
 	})
 	for _, seat := range st.Seats {
 		if seat.Connected {
-			sendRoomState(dispatcher, st, seat)
+			sendRoomState(logger, dispatcher, st, seat)
 		}
 	}
 	updateLabel(dispatcher, st)
@@ -101,19 +102,19 @@ func (st *State) resolveBid(ctx context.Context, logger runtime.Logger, nk runti
 		st.Deadline = st.playDeadline()
 
 		logger.Info("landlord decided room_code=%s seat=%d user_id=%s bottom=%v", st.RoomCode, seat.Index, seat.UserID, game.CardsToStrings(st.BottomCards))
-		broadcast(dispatcher, st, OpLandlord, map[string]interface{}{
-			"seat":         seat.Index,
-			"bottom_cards": game.CardsToStrings(st.BottomCards),
+		broadcast(logger, dispatcher, st, OpLandlord, &protocolpb.Landlord{
+			Seat:        int32(seat.Index),
+			BottomCards: game.CardsToStrings(st.BottomCards),
 		})
-		broadcast(dispatcher, st, OpTurn, map[string]interface{}{
-			"seat":        st.CurrentSeat,
-			"deadline_ms": st.deadlineMs(),
-			"new_round":   true,
-			"last_play":   lastPlayInfo(st),
+		broadcast(logger, dispatcher, st, OpTurn, &protocolpb.Turn{
+			Seat:       int32(st.CurrentSeat),
+			DeadlineMs: st.deadlineMs(),
+			NewRound:   true,
+			LastPlay:   lastPlayInfo(st),
 		})
 		for _, s := range st.Seats {
 			if s.Connected {
-				sendRoomState(dispatcher, st, s)
+				sendRoomState(logger, dispatcher, st, s)
 			}
 		}
 		updateLabel(dispatcher, st)
@@ -137,9 +138,9 @@ func (st *State) resolveBid(ctx context.Context, logger runtime.Logger, nk runti
 
 	st.BiddingSeat = st.nextSeat(st.BiddingSeat)
 	st.Deadline = st.bidDeadline()
-	broadcast(dispatcher, st, OpBidTurn, map[string]interface{}{
-		"seat":        st.BiddingSeat,
-		"deadline_ms": st.deadlineMs(),
+	broadcast(logger, dispatcher, st, OpBidTurn, &protocolpb.BidTurn{
+		Seat:       int32(st.BiddingSeat),
+		DeadlineMs: st.deadlineMs(),
 	})
 }
 

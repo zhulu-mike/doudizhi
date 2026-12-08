@@ -24,6 +24,8 @@ services:
       context: .
       dockerfile: Dockerfile
     image: doudizhu-server:3.22.0
+    environment:
+      - DDZ_LOG_LEVEL=${DDZ_LOG_LEVEL:-info}
     depends_on:
       postgres:
         condition: service_healthy

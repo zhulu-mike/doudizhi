@@ -7,14 +7,9 @@ import (
 
 	"github.com/heroiclabs/nakama-common/runtime"
 
+	"doudizhu-server/protocolpb"
 	"doudizhu-server/storage"
 )
-
-type settleResult struct {
-	Seat  int   `json:"seat"`
-	Delta int64 `json:"delta"`
-	Gold  int64 `json:"gold"`
-}
 
 // settle ends the game, applies gold/record changes and broadcasts the result.
 func (st *State) settle(ctx context.Context, logger runtime.Logger, nk runtime.NakamaModule, dispatcher runtime.MatchDispatcher, winnerSeat int) {
@@ -44,7 +39,7 @@ func (st *State) settle(ctx context.Context, logger runtime.Logger, nk runtime.N
 	}
 	base := st.BaseScore
 
-	results := make([]settleResult, 0, seatCount)
+	results := make([]*protocolpb.SettleResult, 0, seatCount)
 	players := make([]storage.MatchRecordPlayer, 0, seatCount)
 	for _, seat := range st.Seats {
 		if seat == nil {
@@ -69,8 +64,8 @@ func (st *State) settle(ctx context.Context, logger runtime.Logger, nk runtime.N
 
 		if seat.IsBot {
 			// Bots never touch Storage or the leaderboard; report simulated gold.
-			results = append(results, settleResult{
-				Seat:  seat.Index,
+			results = append(results, &protocolpb.SettleResult{
+				Seat:  int32(seat.Index),
 				Delta: nominal,
 				Gold:  storage.InitialGold + nominal,
 			})
@@ -104,8 +99,8 @@ func (st *State) settle(ctx context.Context, logger runtime.Logger, nk runtime.N
 			storage.SubmitGold(ctx, logger, nk, seat.UserID, seat.Username, goldAfter)
 		}
 
-		results = append(results, settleResult{
-			Seat:  seat.Index,
+		results = append(results, &protocolpb.SettleResult{
+			Seat:  int32(seat.Index),
 			Delta: goldAfter - goldBefore,
 			Gold:  goldAfter,
 		})
@@ -145,17 +140,17 @@ func (st *State) settle(ctx context.Context, logger runtime.Logger, nk runtime.N
 		}
 	}
 
-	broadcast(dispatcher, st, OpSettle, map[string]interface{}{
-		"landlord_seat": st.LandlordSeat,
-		"landlord_win":  landlordWin,
-		"multiplier":    multiplier,
-		"base_score":    base,
-		"spring":        spring,
-		"results":       results,
+	broadcast(logger, dispatcher, st, OpSettle, &protocolpb.Settle{
+		LandlordSeat: int32(st.LandlordSeat),
+		LandlordWin:  landlordWin,
+		Multiplier:   int32(multiplier),
+		BaseScore:    int32(base),
+		Spring:       spring,
+		Results:      results,
 	})
 	for _, seat := range st.Seats {
 		if seat != nil && seat.Connected {
-			sendRoomState(dispatcher, st, seat)
+			sendRoomState(logger, dispatcher, st, seat)
 		}
 	}
 	updateLabel(dispatcher, st)
@@ -190,7 +185,7 @@ func (st *State) toWaitReady(logger runtime.Logger, dispatcher runtime.MatchDisp
 
 	for _, seat := range st.Seats {
 		if seat != nil && seat.Connected {
-			sendRoomState(dispatcher, st, seat)
+			sendRoomState(logger, dispatcher, st, seat)
 		}
 	}
 	updateLabel(dispatcher, st)

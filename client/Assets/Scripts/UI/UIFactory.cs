@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Doudizhu.Protocol;
 using UnityEngine;
 using UnityEngine.Events;
@@ -8,7 +9,7 @@ using UnityEngine.UI;
 namespace Doudizhu.UI
 {
     /// <summary>
-    /// 所有 UI 均由运行时代码构建，不依赖预制体或图片资源。
+    /// UI 由运行时代码构建，不依赖预制体；牌面图片从 Resources/Cards 加载。
     /// Canvas 使用 1920x1080 参考分辨率并做宽高自适应。
     /// </summary>
     public static class UIFactory
@@ -205,6 +206,31 @@ namespace Doudizhu.UI
             return input;
         }
 
+        private static readonly Dictionary<string, Sprite> CardSpriteCache = new Dictionary<string, Sprite>();
+
+        /// <summary>按牌面编码（如 "As"、"10h"、"BJ"、"back"）从 Resources/Cards 加载并缓存精灵。</summary>
+        internal static Sprite LoadCardSprite(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+
+            Sprite cached;
+            if (CardSpriteCache.TryGetValue(key, out cached)) return cached;
+
+            Sprite sprite = Resources.Load<Sprite>("Cards/" + key);
+            if (sprite == null)
+            {
+                Texture2D texture = Resources.Load<Texture2D>("Cards/" + key);
+                if (texture != null)
+                {
+                    sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                        new Vector2(0.5f, 0.5f), 100f);
+                }
+            }
+
+            CardSpriteCache[key] = sprite;
+            return sprite;
+        }
+
         public static CardView CreateCardView(Transform parent, string name, Vector2 size, int fontSize)
         {
             var rect = CreateRect(parent, name);
@@ -213,6 +239,11 @@ namespace Doudizhu.UI
             var background = rect.gameObject.AddComponent<Image>();
             background.color = CardFace;
 
+            var art = CreateRect(rect, "Art").gameObject.AddComponent<Image>();
+            art.raycastTarget = false;
+            art.enabled = false;
+            Stretch(art.rectTransform);
+
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = background;
             button.transition = Selectable.Transition.None;
@@ -220,7 +251,7 @@ namespace Doudizhu.UI
             var label = CreateText(rect, "Label", string.Empty, fontSize, TextAnchor.MiddleCenter, CardBlack, false);
             Stretch(label.rectTransform, 2f, 2f, 2f, 2f);
 
-            return new CardView(rect, background, label, button, fontSize);
+            return new CardView(rect, background, art, label, button, fontSize);
         }
 
         public static void Place(RectTransform rect, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size)
@@ -249,13 +280,16 @@ namespace Doudizhu.UI
             public bool FaceUp { get; private set; }
 
             private readonly Image _background;
+            private readonly Image _art;
             private readonly Text _label;
             private readonly int _baseFontSize;
+            private bool _useArt;
 
-            internal CardView(RectTransform root, Image background, Text label, Button button, int fontSize)
+            internal CardView(RectTransform root, Image background, Image art, Text label, Button button, int fontSize)
             {
                 Root = root;
                 _background = background;
+                _art = art;
                 _label = label;
                 Button = button;
                 _baseFontSize = fontSize;
@@ -265,6 +299,23 @@ namespace Doudizhu.UI
             {
                 Card = card;
                 FaceUp = faceUp;
+
+                string key = faceUp ? card.ToString() : "back";
+                Sprite sprite = LoadCardSprite(key);
+                if (sprite != null)
+                {
+                    _useArt = true;
+                    _art.enabled = true;
+                    _art.sprite = sprite;
+                    _art.color = Color.white;
+                    _background.color = new Color(1f, 1f, 1f, 0f);
+                    _label.text = string.Empty;
+                    return;
+                }
+
+                // 没有图片资源时退回文字牌面。
+                _useArt = false;
+                _art.enabled = false;
 
                 if (!faceUp)
                 {
@@ -284,6 +335,13 @@ namespace Doudizhu.UI
             public void SetSelected(bool selected)
             {
                 if (!FaceUp) return;
+
+                if (_useArt)
+                {
+                    _art.color = selected ? new Color(1f, 0.93f, 0.66f) : Color.white;
+                    return;
+                }
+
                 _background.color = selected ? CardSelected : CardFace;
             }
 

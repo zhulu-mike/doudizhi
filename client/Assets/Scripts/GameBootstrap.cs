@@ -18,6 +18,7 @@ namespace Doudizhu
         [SerializeField] private string serverUrl = "http://127.0.0.1";
         [SerializeField] private int serverPort = 7350;
         [SerializeField] private string serverKey = "defaultkey";
+        [SerializeField] private NetLogLevel netLogLevel = NetLogLevel.Info;
 
         private const string DeviceIdKey = "ddz_device_id";
 
@@ -103,6 +104,7 @@ namespace Doudizhu
                 if (_net == null)
                 {
                     _net = new NakamaService(serverUrl, serverPort, serverKey);
+                    _net.LogLevel = netLogLevel;
                     WireNetworkEvents();
                 }
 
