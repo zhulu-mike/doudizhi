@@ -1,0 +1,46 @@
+# Build artefacts
+server/build/
+*.so
+
+# Go test/coverage output
+coverage.out
+coverage.html
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Unity
+client/[Ll]ibrary/
+client/[Tt]emp/
+client/[Oo]bj/
+client/[Bb]uild/
+client/[Bb]uilds/
+client/[Ll]ogs/
+client/[Uu]ser[Ss]ettings/
+client/[Mm]emoryCaptures/
+client/*.csproj
+client/*.sln
+client/*.user
+client/*.pidb
+client/*.booproj
+client/*.svd
+client/*.pdb
+client/*.mdb
+client/*.opendb
+client/*.VC.db
+client/*.unityproj
+client/*.suo
+client/ExportedObj/
+client/.vs/
+client/.gradle/
+client/.consulo/
+*.apk
+*.aab
+
+# Tuanjie/Codely tool state
+client/.codely-cli/
+client/.codely.packages/
+client/.workbuddy/

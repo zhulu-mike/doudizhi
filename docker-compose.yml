@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=nakama
+      - POSTGRES_PASSWORD=localdb
+    volumes:
+      - nakama-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "nakama"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Builds the Nakama Go module with the exact toolchain/flags used by the
+  # Nakama 3.22.0 image so that plugin.Open accepts it.
+  module-builder:
+    image: heroiclabs/nakama-pluginbuilder:3.22.0
+    working_dir: /builder
+    volumes:
+      - ./server:/builder
+      - go-mod-cache:/go/pkg/mod
+    command: ["build", "--trimpath", "--buildmode=plugin", "-o", "build/doudizhu.so", "."]
+    restart: "no"
+
+  nakama:
+    image: heroiclabs/nakama:3.22.0
+    entrypoint:
+      - "/bin/sh"
+      - "-ecx"
+      - >
+        /nakama/nakama migrate up --database.address postgres:localdb@postgres:5432/nakama &&
+        exec /nakama/nakama --name nakama1 --database.address postgres:localdb@postgres:5432/nakama --logger.level DEBUG --session.token_expiry_sec 7200
+    depends_on:
+      postgres:
+        condition: service_healthy
+      module-builder:
+        condition: service_completed_successfully
+    volumes:
+      - ./server/build/doudizhu.so:/nakama/data/modules/doudizhu.so:ro
+    ports:
+      - "7349:7349"
+      - "7350:7350"
+      - "7351:7351"
+    restart: unless-stopped
+
+volumes:
+  nakama-data:
+  go-mod-cache:
