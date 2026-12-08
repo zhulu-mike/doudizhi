@@ -1114,10 +1114,10 @@ namespace Doudizhu.UI
             {
                 _root = UIFactory.CreateRect(parent, "RevealArea" + seat);
 
-                _label = UIFactory.CreateText(_root, "Label", string.Empty, 20,
+                _label = UIFactory.CreateText(_root, "Label", string.Empty, 22,
                     TextAnchor.MiddleCenter, UIFactory.TextMuted, false);
                 UIFactory.Place(_label.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                    new Vector2(0f, -8f), new Vector2(420f, 28f));
+                    new Vector2(0f, -8f), new Vector2(520f, 28f));
 
                 SetPosition(seat);
                 _root.gameObject.SetActive(false);
@@ -1129,10 +1129,10 @@ namespace Doudizhu.UI
                 switch (relativeSeat)
                 {
                     case 1:
-                        position = new Vector2(700f, -120f);
+                        position = new Vector2(680f, -125f);
                         break;
                     case 2:
-                        position = new Vector2(-700f, -120f);
+                        position = new Vector2(-680f, -125f);
                         break;
                     default:
                         _root.gameObject.SetActive(false);
@@ -1140,7 +1140,7 @@ namespace Doudizhu.UI
                 }
 
                 UIFactory.Place(_root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    position, new Vector2(440f, 120f));
+                    position, new Vector2(540f, 200f));
             }
 
             public void Show(List<Card> cards)
@@ -1151,9 +1151,9 @@ namespace Doudizhu.UI
                 _root.gameObject.SetActive(true);
                 _label.text = "剩余手牌（" + cards.Count + " 张）";
 
-                const float cardWidth = 52f;
-                const float cardHeight = 74f;
-                const float maxWidth = 420f;
+                const float cardWidth = 100f;
+                const float cardHeight = 140f;
+                const float maxWidth = 520f;
                 float spacing = cards.Count <= 1
                     ? 0f
                     : Mathf.Min(cardWidth + 4f, (maxWidth - cardWidth) / (cards.Count - 1));
@@ -1163,11 +1163,11 @@ namespace Doudizhu.UI
                 for (int i = 0; i < cards.Count; i++)
                 {
                     var view = UIFactory.CreateCardView(_root, "RevealCard" + i,
-                        new Vector2(cardWidth, cardHeight), 24);
+                        new Vector2(cardWidth, cardHeight), 30);
                     view.SetCard(cards[i], true);
                     view.SetInteractable(false);
                     UIFactory.Place(view.Root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                        new Vector2(startX + i * spacing, -16f), new Vector2(cardWidth, cardHeight));
+                        new Vector2(startX + i * spacing, -32f), new Vector2(cardWidth, cardHeight));
                     _cards.Add(view);
                 }
             }
