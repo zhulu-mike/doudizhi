@@ -80,22 +80,22 @@ namespace Doudizhu.UI
             // 底牌
             _bottomRoot = UIFactory.CreateRect(Root, "BottomCards");
             UIFactory.Place(_bottomRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 405f), new Vector2(260f, 90f));
+                new Vector2(0f, 410f), new Vector2(440f, 190f));
 
             _bottomLabel = UIFactory.CreateText(Root, "BottomLabel", "底牌", 24, TextAnchor.MiddleCenter,
                 UIFactory.TextMuted, false);
             UIFactory.Place(_bottomLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 470f), new Vector2(300f, 36f));
+                new Vector2(0f, 518f), new Vector2(300f, 32f));
 
             _turnText = UIFactory.CreateText(Root, "TurnText", string.Empty, 30, TextAnchor.MiddleCenter,
                 UIFactory.TextLight, true);
             UIFactory.Place(_turnText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 323f), new Vector2(1100f, 52f));
+                new Vector2(0f, 270f), new Vector2(1100f, 52f));
 
             _countdownText = UIFactory.CreateText(Root, "Countdown", string.Empty, 26, TextAnchor.MiddleCenter,
                 UIFactory.TextMuted, false);
             UIFactory.Place(_countdownText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 280f), new Vector2(800f, 40f));
+                new Vector2(0f, 205f), new Vector2(800f, 40f));
 
             // 三个座位与出牌展示区
             for (int seat = 0; seat < 3; seat++)
@@ -616,7 +616,7 @@ namespace Doudizhu.UI
 
             for (int i = 0; i < _hand.Count; i++)
             {
-                var view = UIFactory.CreateCardView(_handLayer, "HandCard" + i, new Vector2(76f, 108f), 30);
+                var view = UIFactory.CreateCardView(_handLayer, "HandCard" + i, new Vector2(100f, 142f), 34);
                 view.SetCard(_hand[i], true);
                 view.SetInteractable(true);
 
@@ -631,8 +631,9 @@ namespace Doudizhu.UI
             int count = _handViews.Count;
             if (count == 0) return;
 
-            const float cardWidth = 76f;
-            const float maxWidth = 1500f;
+            const float cardWidth = 100f;
+            const float cardHeight = 142f;
+            const float maxWidth = 1600f;
             float spacing = count <= 1 ? 0f : Mathf.Min(cardWidth + 4f, (maxWidth - cardWidth) / (count - 1));
             float totalWidth = cardWidth + spacing * (count - 1);
             float startX = -totalWidth / 2f + cardWidth / 2f;
@@ -643,9 +644,9 @@ namespace Doudizhu.UI
                 bool selected = _selected.Contains(view.Card);
                 view.SetSelected(selected);
 
-                float y = -430f + (selected ? 28f : 0f);
+                float y = -455f + (selected ? 32f : 0f);
                 UIFactory.Place(view.Root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(startX + i * spacing, y), new Vector2(cardWidth, 108f));
+                    new Vector2(startX + i * spacing, y), new Vector2(cardWidth, cardHeight));
                 view.Root.SetSiblingIndex(i);
             }
         }
@@ -912,12 +913,12 @@ namespace Doudizhu.UI
             }
             _bottomViews.Clear();
 
-            float[] positions = { -72f, 0f, 72f };
+            float[] positions = { -136f, 0f, 136f };
             for (int i = 0; i < 3; i++)
             {
-                var view = UIFactory.CreateCardView(_bottomRoot, "BottomCard" + i, new Vector2(62f, 88f), 22);
+                var view = UIFactory.CreateCardView(_bottomRoot, "BottomCard" + i, new Vector2(124f, 176f), 32);
                 UIFactory.Place(view.Root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(positions[i], 0f), new Vector2(62f, 88f));
+                    new Vector2(positions[i], 0f), new Vector2(124f, 176f));
                 view.SetCard(default(Card), false);
                 view.SetInteractable(false);
                 _bottomViews.Add(view);
@@ -1095,10 +1096,10 @@ namespace Doudizhu.UI
                 switch (relativeSeat)
                 {
                     case 1:
-                        position = new Vector2(430f, 60f);
+                        position = new Vector2(480f, 60f);
                         break;
                     case 2:
-                        position = new Vector2(-430f, 60f);
+                        position = new Vector2(-480f, 60f);
                         break;
                     default:
                         position = new Vector2(0f, -180f);
@@ -1106,7 +1107,7 @@ namespace Doudizhu.UI
                 }
 
                 UIFactory.Place(_root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    position, new Vector2(720f, 80f));
+                    position, new Vector2(920f, 160f));
             }
 
             public void ShowCards(List<Card> cards)
@@ -1116,20 +1117,21 @@ namespace Doudizhu.UI
 
                 if (cards == null || cards.Count == 0) return;
 
-                const float cardWidth = 50f;
+                const float cardWidth = 100f;
+                const float cardHeight = 140f;
                 float spacing = cards.Count <= 1
                     ? 0f
-                    : Mathf.Min(54f, (700f - cardWidth) / (cards.Count - 1));
+                    : Mathf.Min(cardWidth + 4f, (900f - cardWidth) / (cards.Count - 1));
                 float totalWidth = cardWidth + spacing * (cards.Count - 1);
                 float startX = -totalWidth / 2f + cardWidth / 2f;
 
                 for (int i = 0; i < cards.Count; i++)
                 {
-                    var view = UIFactory.CreateCardView(_root, "PlayedCard" + i, new Vector2(cardWidth, 70f), 20);
+                    var view = UIFactory.CreateCardView(_root, "PlayedCard" + i, new Vector2(cardWidth, cardHeight), 28);
                     view.SetCard(cards[i], true);
                     view.SetInteractable(false);
                     UIFactory.Place(view.Root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                        new Vector2(startX + i * spacing, 0f), new Vector2(cardWidth, 70f));
+                        new Vector2(startX + i * spacing, 0f), new Vector2(cardWidth, cardHeight));
                     _cards.Add(view);
                 }
             }
