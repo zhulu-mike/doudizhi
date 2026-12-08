@@ -39,21 +39,22 @@ namespace Doudizhu.Protocol.Pb {
             "SAoKUGxheVJlc3VsdBIMCgRzZWF0GAEgASgFEg0KBWNhcmRzGAIgAygJEg8K",
             "B3BhdHRlcm4YAyABKAkSDAoEcGFzcxgEIAEoCCJmCgRUdXJuEgwKBHNlYXQY",
             "ASABKAUSEwoLZGVhZGxpbmVfbXMYAiABKAMSEQoJbmV3X3JvdW5kGAMgASgI",
-            "EigKCWxhc3RfcGxheRgEIAEoCzIVLmRvdWRpemh1LnYxLkxhc3RQbGF5IjkK",
+            "EigKCWxhc3RfcGxheRgEIAEoCzIVLmRvdWRpemh1LnYxLkxhc3RQbGF5IkgK",
             "DFNldHRsZVJlc3VsdBIMCgRzZWF0GAEgASgFEg0KBWRlbHRhGAIgASgDEgwK",
-            "BGdvbGQYAyABKAMimQEKBlNldHRsZRIVCg1sYW5kbG9yZF9zZWF0GAEgASgF",
-            "EhQKDGxhbmRsb3JkX3dpbhgCIAEoCBISCgptdWx0aXBsaWVyGAMgASgFEhIK",
-            "CmJhc2Vfc2NvcmUYBCABKAUSDgoGc3ByaW5nGAUgASgIEioKB3Jlc3VsdHMY",
-            "BiADKAsyGS5kb3VkaXpodS52MS5TZXR0bGVSZXN1bHQi3QEKCFNuYXBzaG90",
-            "Eg0KBXBoYXNlGAEgASgJEg8KB215X3NlYXQYAiABKAUSDAoEaGFuZBgDIAMo",
-            "CRIkCgVzZWF0cxgEIAMoCzIVLmRvdWRpemh1LnYxLlNlYXRJbmZvEhUKDWxh",
-            "bmRsb3JkX3NlYXQYBSABKAUSFAoMYm90dG9tX2NhcmRzGAYgAygJEigKCWxh",
-            "c3RfcGxheRgHIAEoCzIVLmRvdWRpemh1LnYxLkxhc3RQbGF5EhEKCXR1cm5f",
-            "c2VhdBgIIAEoBRITCgtkZWFkbGluZV9tcxgJIAEoAyIpCgxFcnJvck1lc3Nh",
-            "Z2USDAoEY29kZRgBIAEoCRILCgNtc2cYAiABKAkiHgoLQ2hhdFJlcXVlc3QS",
-            "DwoHdGV4dF9pZBgBIAEoBSI3CgRDaGF0EgwKBHNlYXQYASABKAUSDwoHdGV4",
-            "dF9pZBgCIAEoBRIQCgh1c2VybmFtZRgDIAEoCUIzWhpkb3VkaXpodS1zZXJ2",
-            "ZXIvcHJvdG9jb2xwYqoCFERvdWRpemh1LlByb3RvY29sLlBiYgZwcm90bzM="));
+            "BGdvbGQYAyABKAMSDQoFY2FyZHMYBCADKAkimQEKBlNldHRsZRIVCg1sYW5k",
+            "bG9yZF9zZWF0GAEgASgFEhQKDGxhbmRsb3JkX3dpbhgCIAEoCBISCgptdWx0",
+            "aXBsaWVyGAMgASgFEhIKCmJhc2Vfc2NvcmUYBCABKAUSDgoGc3ByaW5nGAUg",
+            "ASgIEioKB3Jlc3VsdHMYBiADKAsyGS5kb3VkaXpodS52MS5TZXR0bGVSZXN1",
+            "bHQi3QEKCFNuYXBzaG90Eg0KBXBoYXNlGAEgASgJEg8KB215X3NlYXQYAiAB",
+            "KAUSDAoEaGFuZBgDIAMoCRIkCgVzZWF0cxgEIAMoCzIVLmRvdWRpemh1LnYx",
+            "LlNlYXRJbmZvEhUKDWxhbmRsb3JkX3NlYXQYBSABKAUSFAoMYm90dG9tX2Nh",
+            "cmRzGAYgAygJEigKCWxhc3RfcGxheRgHIAEoCzIVLmRvdWRpemh1LnYxLkxh",
+            "c3RQbGF5EhEKCXR1cm5fc2VhdBgIIAEoBRITCgtkZWFkbGluZV9tcxgJIAEo",
+            "AyIpCgxFcnJvck1lc3NhZ2USDAoEY29kZRgBIAEoCRILCgNtc2cYAiABKAki",
+            "HgoLQ2hhdFJlcXVlc3QSDwoHdGV4dF9pZBgBIAEoBSI3CgRDaGF0EgwKBHNl",
+            "YXQYASABKAUSDwoHdGV4dF9pZBgCIAEoBRIQCgh1c2VybmFtZRgDIAEoCUIz",
+            "Whpkb3VkaXpodS1zZXJ2ZXIvcHJvdG9jb2xwYqoCFERvdWRpemh1LlByb3Rv",
+            "Y29sLlBiYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -68,7 +69,7 @@ namespace Doudizhu.Protocol.Pb {
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Protocol.Pb.LastPlay), global::Doudizhu.Protocol.Pb.LastPlay.Parser, new[]{ "Seat", "Cards" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Protocol.Pb.PlayResult), global::Doudizhu.Protocol.Pb.PlayResult.Parser, new[]{ "Seat", "Cards", "Pattern", "Pass" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Protocol.Pb.Turn), global::Doudizhu.Protocol.Pb.Turn.Parser, new[]{ "Seat", "DeadlineMs", "NewRound", "LastPlay" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Protocol.Pb.SettleResult), global::Doudizhu.Protocol.Pb.SettleResult.Parser, new[]{ "Seat", "Delta", "Gold" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Protocol.Pb.SettleResult), global::Doudizhu.Protocol.Pb.SettleResult.Parser, new[]{ "Seat", "Delta", "Gold", "Cards" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Protocol.Pb.Settle), global::Doudizhu.Protocol.Pb.Settle.Parser, new[]{ "LandlordSeat", "LandlordWin", "Multiplier", "BaseScore", "Spring", "Results" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Protocol.Pb.Snapshot), global::Doudizhu.Protocol.Pb.Snapshot.Parser, new[]{ "Phase", "MySeat", "Hand", "Seats", "LandlordSeat", "BottomCards", "LastPlay", "TurnSeat", "DeadlineMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Protocol.Pb.ErrorMessage), global::Doudizhu.Protocol.Pb.ErrorMessage.Parser, new[]{ "Code", "Msg" }, null, null, null, null),
@@ -80,7 +81,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
   #region Messages
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class SeatInfo : pb::IMessage<SeatInfo>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -492,7 +492,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
 
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class RoomState : pb::IMessage<RoomState>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -782,7 +781,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
 
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Deal : pb::IMessage<Deal>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -998,7 +996,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
 
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class BidRequest : pb::IMessage<BidRequest>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -1188,7 +1185,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
 
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class BidTurn : pb::IMessage<BidTurn>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -1415,7 +1411,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
 
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Landlord : pb::IMessage<Landlord>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -1631,7 +1626,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
 
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class ReadyRequest : pb::IMessage<ReadyRequest>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -1821,7 +1815,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
 
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class PlayRequest : pb::IMessage<PlayRequest>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -2037,7 +2030,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
 
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class LastPlay : pb::IMessage<LastPlay>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -2253,7 +2245,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
 
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class PlayResult : pb::IMessage<PlayResult>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -2543,7 +2534,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
 
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Turn : pb::IMessage<Turn>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -2853,7 +2843,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
 
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class SettleResult : pb::IMessage<SettleResult>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -2891,6 +2880,7 @@ namespace Doudizhu.Protocol.Pb {
       seat_ = other.seat_;
       delta_ = other.delta_;
       gold_ = other.gold_;
+      cards_ = other.cards_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2936,6 +2926,20 @@ namespace Doudizhu.Protocol.Pb {
       }
     }
 
+    /// <summary>Field number for the "cards" field.</summary>
+    public const int CardsFieldNumber = 4;
+    private static readonly pb::FieldCodec<string> _repeated_cards_codec
+        = pb::FieldCodec.ForString(34);
+    private readonly pbc::RepeatedField<string> cards_ = new pbc::RepeatedField<string>();
+    /// <summary>
+    /// 结算时该座位剩余手牌
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<string> Cards {
+      get { return cards_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -2954,6 +2958,7 @@ namespace Doudizhu.Protocol.Pb {
       if (Seat != other.Seat) return false;
       if (Delta != other.Delta) return false;
       if (Gold != other.Gold) return false;
+      if(!cards_.Equals(other.cards_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -2964,6 +2969,7 @@ namespace Doudizhu.Protocol.Pb {
       if (Seat != 0) hash ^= Seat.GetHashCode();
       if (Delta != 0L) hash ^= Delta.GetHashCode();
       if (Gold != 0L) hash ^= Gold.GetHashCode();
+      hash ^= cards_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -2994,6 +3000,7 @@ namespace Doudizhu.Protocol.Pb {
         output.WriteRawTag(24);
         output.WriteInt64(Gold);
       }
+      cards_.WriteTo(output, _repeated_cards_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -3016,6 +3023,7 @@ namespace Doudizhu.Protocol.Pb {
         output.WriteRawTag(24);
         output.WriteInt64(Gold);
       }
+      cards_.WriteTo(ref output, _repeated_cards_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -3035,6 +3043,7 @@ namespace Doudizhu.Protocol.Pb {
       if (Gold != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(Gold);
       }
+      size += cards_.CalculateSize(_repeated_cards_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -3056,6 +3065,7 @@ namespace Doudizhu.Protocol.Pb {
       if (other.Gold != 0L) {
         Gold = other.Gold;
       }
+      cards_.Add(other.cards_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -3081,6 +3091,10 @@ namespace Doudizhu.Protocol.Pb {
           }
           case 24: {
             Gold = input.ReadInt64();
+            break;
+          }
+          case 34: {
+            cards_.AddEntriesFrom(input, _repeated_cards_codec);
             break;
           }
         }
@@ -3110,6 +3124,10 @@ namespace Doudizhu.Protocol.Pb {
             Gold = input.ReadInt64();
             break;
           }
+          case 34: {
+            cards_.AddEntriesFrom(ref input, _repeated_cards_codec);
+            break;
+          }
         }
       }
     }
@@ -3117,7 +3135,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
 
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Settle : pb::IMessage<Settle>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -3481,7 +3498,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
 
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Snapshot : pb::IMessage<Snapshot>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -3943,7 +3959,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
 
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class ErrorMessage : pb::IMessage<ErrorMessage>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -4170,7 +4185,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
 
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class ChatRequest : pb::IMessage<ChatRequest>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -4360,7 +4374,6 @@ namespace Doudizhu.Protocol.Pb {
 
   }
 
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Chat : pb::IMessage<Chat>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage

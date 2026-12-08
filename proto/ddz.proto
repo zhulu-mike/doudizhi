@@ -81,6 +81,7 @@ message SettleResult {
   int32 seat = 1;
   int64 delta = 2;
   int64 gold = 3;
+  repeated string cards = 4; // 结算时该座位剩余手牌
 }
 
 message Settle {

@@ -168,7 +168,13 @@ namespace Doudizhu.Net
             };
             foreach (var r in m.Results)
             {
-                message.Results.Add(new SettleResultEntry { Seat = r.Seat, Delta = (int)r.Delta, Gold = (int)r.Gold });
+                message.Results.Add(new SettleResultEntry
+                {
+                    Seat = r.Seat,
+                    Delta = (int)r.Delta,
+                    Gold = (int)r.Gold,
+                    Cards = new List<string>(r.Cards)
+                });
             }
             return message;
         }

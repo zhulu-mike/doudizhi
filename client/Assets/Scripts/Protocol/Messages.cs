@@ -80,6 +80,7 @@ namespace Doudizhu.Protocol
         [JsonProperty("seat")] public int Seat;
         [JsonProperty("delta")] public int Delta;
         [JsonProperty("gold")] public int Gold;
+        [JsonProperty("cards")] public List<string> Cards = new List<string>();
     }
 
     [System.Serializable]

@@ -7,6 +7,7 @@ import (
 
 	"github.com/heroiclabs/nakama-common/runtime"
 
+	"doudizhu-server/game"
 	"doudizhu-server/protocolpb"
 	"doudizhu-server/storage"
 )
@@ -68,6 +69,7 @@ func (st *State) settle(ctx context.Context, logger runtime.Logger, nk runtime.N
 				Seat:  int32(seat.Index),
 				Delta: nominal,
 				Gold:  storage.InitialGold + nominal,
+				Cards: game.CardsToStrings(seat.Cards),
 			})
 			logger.Info("settle bot room_code=%s seat=%d is_landlord=%v won=%v nominal=%d gold=%d",
 				st.RoomCode, seat.Index, isLandlord, won, nominal, storage.InitialGold+nominal)
@@ -103,6 +105,7 @@ func (st *State) settle(ctx context.Context, logger runtime.Logger, nk runtime.N
 			Seat:  int32(seat.Index),
 			Delta: goldAfter - goldBefore,
 			Gold:  goldAfter,
+			Cards: game.CardsToStrings(seat.Cards),
 		})
 		players = append(players, storage.MatchRecordPlayer{
 			Seat:       seat.Index,

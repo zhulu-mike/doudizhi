@@ -40,6 +40,7 @@ namespace Doudizhu.UI
         private readonly List<UIFactory.CardView> _handViews = new List<UIFactory.CardView>();
         private readonly Dictionary<int, PlayerPanel> _panels = new Dictionary<int, PlayerPanel>();
         private readonly Dictionary<int, PlayArea> _playAreas = new Dictionary<int, PlayArea>();
+        private readonly Dictionary<int, RevealArea> _revealAreas = new Dictionary<int, RevealArea>();
 
         private readonly List<Card> _hand = new List<Card>();
         private readonly HashSet<Card> _selected = new HashSet<Card>();
@@ -102,6 +103,7 @@ namespace Doudizhu.UI
             {
                 _panels[seat] = new PlayerPanel(Root, seat);
                 _playAreas[seat] = new PlayArea(_tableLayer, seat);
+                _revealAreas[seat] = new RevealArea(_tableLayer, seat);
             }
 
             // 操作按钮
@@ -176,6 +178,7 @@ namespace Doudizhu.UI
                 int relative = mySeat >= 0 ? ((seat - mySeat) % 3 + 3) % 3 : seat;
                 _panels[seat].SetPosition(relative);
                 _playAreas[seat].SetPosition(relative);
+                _revealAreas[seat].SetPosition(relative);
             }
 
             if (seats != null) SetSeats(seats);
@@ -236,6 +239,7 @@ namespace Doudizhu.UI
             }
 
             ClearAllPlayAreas();
+            ClearRevealAreas();
             SetHand(Card.ParseMany(message.Hand), true);
             ShowBottomFaceDown();
 
@@ -416,6 +420,32 @@ namespace Doudizhu.UI
             _turnText.text = "本局结束";
         }
 
+        /// <summary>牌局结束后，在其他玩家的手牌区域展示其剩余手牌。</summary>
+        public void ShowRemainingHands(List<SettleResultEntry> results)
+        {
+            ClearRevealAreas();
+            if (results == null) return;
+
+            for (int i = 0; i < results.Count; i++)
+            {
+                SettleResultEntry result = results[i];
+                if (result == null || result.Seat == _mySeat) continue;
+                if (result.Cards == null || result.Cards.Count == 0) continue;
+
+                RevealArea area;
+                if (!_revealAreas.TryGetValue(result.Seat, out area)) continue;
+                area.Show(Card.ParseMany(result.Cards));
+            }
+        }
+
+        private void ClearRevealAreas()
+        {
+            foreach (var area in _revealAreas.Values)
+            {
+                area.Hide();
+            }
+        }
+
         public void ApplySnapshot(SnapshotMessage message)
         {
             if (message == null) return;
@@ -431,6 +461,7 @@ namespace Doudizhu.UI
             ConfigureSeats(message.MySeat, message.Seats);
             SetHand(Card.ParseMany(message.Hand));
             ClearAllPlayAreas();
+            ClearRevealAreas();
 
             if (message.LastPlay != null && message.LastPlay.Cards != null && message.LastPlay.Cards.Count > 0)
             {
@@ -1069,6 +1100,90 @@ namespace Doudizhu.UI
             private void RefreshInfo()
             {
                 _infoText.text = _connected ? "剩余 " + _count + " 张" : "离线";
+            }
+        }
+
+        /// <summary>其他玩家座位旁的手牌展示区，仅在对局结束后显示剩余手牌。</summary>
+        private sealed class RevealArea
+        {
+            private readonly RectTransform _root;
+            private readonly Text _label;
+            private readonly List<UIFactory.CardView> _cards = new List<UIFactory.CardView>();
+
+            public RevealArea(Transform parent, int seat)
+            {
+                _root = UIFactory.CreateRect(parent, "RevealArea" + seat);
+
+                _label = UIFactory.CreateText(_root, "Label", string.Empty, 20,
+                    TextAnchor.MiddleCenter, UIFactory.TextMuted, false);
+                UIFactory.Place(_label.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                    new Vector2(0f, -8f), new Vector2(420f, 28f));
+
+                SetPosition(seat);
+                _root.gameObject.SetActive(false);
+            }
+
+            public void SetPosition(int relativeSeat)
+            {
+                Vector2 position;
+                switch (relativeSeat)
+                {
+                    case 1:
+                        position = new Vector2(700f, -120f);
+                        break;
+                    case 2:
+                        position = new Vector2(-700f, -120f);
+                        break;
+                    default:
+                        _root.gameObject.SetActive(false);
+                        return;
+                }
+
+                UIFactory.Place(_root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    position, new Vector2(440f, 120f));
+            }
+
+            public void Show(List<Card> cards)
+            {
+                Hide();
+                if (cards == null || cards.Count == 0) return;
+
+                _root.gameObject.SetActive(true);
+                _label.text = "剩余手牌（" + cards.Count + " 张）";
+
+                const float cardWidth = 52f;
+                const float cardHeight = 74f;
+                const float maxWidth = 420f;
+                float spacing = cards.Count <= 1
+                    ? 0f
+                    : Mathf.Min(cardWidth + 4f, (maxWidth - cardWidth) / (cards.Count - 1));
+                float totalWidth = cardWidth + spacing * (cards.Count - 1);
+                float startX = -totalWidth / 2f + cardWidth / 2f;
+
+                for (int i = 0; i < cards.Count; i++)
+                {
+                    var view = UIFactory.CreateCardView(_root, "RevealCard" + i,
+                        new Vector2(cardWidth, cardHeight), 24);
+                    view.SetCard(cards[i], true);
+                    view.SetInteractable(false);
+                    UIFactory.Place(view.Root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                        new Vector2(startX + i * spacing, -16f), new Vector2(cardWidth, cardHeight));
+                    _cards.Add(view);
+                }
+            }
+
+            public void Hide()
+            {
+                for (int i = 0; i < _cards.Count; i++)
+                {
+                    if (_cards[i].Root != null)
+                    {
+                        _cards[i].Root.gameObject.SetActive(false);
+                        UnityEngine.Object.Destroy(_cards[i].Root.gameObject);
+                    }
+                }
+                _cards.Clear();
+                _root.gameObject.SetActive(false);
             }
         }
 

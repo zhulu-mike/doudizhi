@@ -18,6 +18,10 @@ namespace Doudizhu
         [SerializeField] private string serverUrl = "http://127.0.0.1";
         [SerializeField] private int serverPort = 7350;
         [SerializeField] private string serverKey = "defaultkey";
+        // 本地服务端地址，启动时可在登录界面选择。
+        [SerializeField] private string localServerUrl = "http://127.0.0.1";
+        [SerializeField] private int localServerPort = 7350;
+        [SerializeField] private string localServerKey = "defaultkey";
         [SerializeField] private NetLogLevel netLogLevel = NetLogLevel.Info;
 
         private const string DeviceIdKey = "ddz_device_id";
@@ -30,6 +34,11 @@ namespace Doudizhu
         private SettleDialog _settleDialog;
 
         private NakamaService _net;
+        private string _activeUrl;
+        private int _activePort;
+        private string _activeKey;
+        private string _activeLabel = "云端";
+        private string _netEndpoint;
         private ProfileResponse _profile;
         private RoomStateMessage _roomState;
         private int _mySeat = -1;
@@ -55,6 +64,10 @@ namespace Doudizhu
             _gameView = new GameView(_canvas.transform);
             _settleDialog = new SettleDialog(_canvas.transform);
 
+            _loginView.LocalServerSelected += OnLocalServerSelected;
+            _loginView.CloudServerSelected += OnCloudServerSelected;
+            _loginView.SwitchServerRequested += OnSwitchServerRequested;
+
             _lobbyView.QuickStartRequested += OnQuickStartRequested;
             _lobbyView.BotMatchRequested += OnBotMatchRequested;
             _lobbyView.CreateRoomRequested += OnCreateRoomRequested;
@@ -71,12 +84,7 @@ namespace Doudizhu
             _roomView.Hide();
             _gameView.Hide();
             _settleDialog.Hide();
-            _loginView.Show("正在初始化…");
-        }
-
-        private void Start()
-        {
-            var ignored = LoginFlowAsync();
+            _loginView.ShowChoice();
         }
 
         private void Update()
@@ -94,6 +102,40 @@ namespace Doudizhu
         // 登录
         // ------------------------------------------------------------------
 
+        private void OnLocalServerSelected()
+        {
+            BeginLogin(localServerUrl, localServerPort, localServerKey, "本地");
+        }
+
+        private void OnCloudServerSelected()
+        {
+            BeginLogin(serverUrl, serverPort, serverKey, "云端");
+        }
+
+        private void OnSwitchServerRequested()
+        {
+            if (_loggingIn) return;
+            ShutdownNet();
+            _loginView.ShowChoice();
+        }
+
+        private void BeginLogin(string url, int port, string key, string label)
+        {
+            _activeUrl = url;
+            _activePort = port;
+            _activeKey = key;
+            _activeLabel = label;
+            var ignored = LoginFlowAsync();
+        }
+
+        private void ShutdownNet()
+        {
+            if (_net == null) return;
+            _net.Shutdown();
+            _net = null;
+            _netEndpoint = null;
+        }
+
         private async Task LoginFlowAsync()
         {
             if (_loggingIn) return;
@@ -101,14 +143,18 @@ namespace Doudizhu
 
             try
             {
-                if (_net == null)
+                string endpoint = _activeUrl + ":" + _activePort;
+                if (_net == null || _netEndpoint != endpoint)
                 {
-                    _net = new NakamaService(serverUrl, serverPort, serverKey);
+                    ShutdownNet();
+                    _net = new NakamaService(_activeUrl, _activePort, _activeKey);
                     _net.LogLevel = netLogLevel;
                     WireNetworkEvents();
+                    _netEndpoint = endpoint;
                 }
 
                 ShowLogin();
+                _loginView.Show("正在连接" + _activeLabel + "服务器…");
 
                 string deviceId = GetOrCreateDeviceId();
                 Exception lastError = null;
@@ -119,7 +165,7 @@ namespace Doudizhu
 
                     try
                     {
-                        _loginView.Show("正在登录…（第 " + attempt + "/3 次）");
+                        _loginView.Show("正在登录" + _activeLabel + "服务器…（第 " + attempt + "/3 次）");
                         Debug.Log("[Doudizhu] 开始登录，deviceId=" + deviceId);
 
                         await _net.AuthenticateAsync(deviceId);
@@ -156,7 +202,7 @@ namespace Doudizhu
                 }
 
                 string message = lastError == null ? "未知错误" : lastError.Message;
-                _loginView.ShowError("登录失败：" + message,
+                _loginView.ShowError("连接" + _activeLabel + "服务器失败：" + message,
                     () => { var ignored = LoginFlowAsync(); });
             }
             finally
@@ -390,6 +436,7 @@ namespace Doudizhu
 
             ShowGame();
             _gameView.OnSettle();
+            _gameView.ShowRemainingHands(message.Results);
 
             _settleOpen = true;
             _settleDialog.Show(message, _mySeat, OnSettleAgain, OnSettleExit);
@@ -755,7 +802,6 @@ namespace Doudizhu
             _gameView.Hide();
             _settleDialog.Hide();
             _settleOpen = false;
-            _loginView.Show("正在初始化…");
         }
 
         private void ShowLobby()
